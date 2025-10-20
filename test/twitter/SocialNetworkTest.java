@@ -107,6 +107,20 @@ public class SocialNetworkTest {
         Set<String> follows = g.get("sam");
         assertTrue("self-mention should be ignored and produce empty follow set", follows.isEmpty());
     }
+    
+    @Test
+    public void testCommonHashtagCreatesMutualFollowing() {
+        Instant now = Instant.now();
+        Tweet t1 = new Tweet(1, "Alice", "I love #mit", now);
+        Tweet t2 = new Tweet(2, "Bob", "Me too! #MIT", now);
+        Tweet t3 = new Tweet(3, "Charlie", "No hashtags here", now);
+
+        Map<String, Set<String>> graph = SocialNetwork.guessFollowsGraph(Arrays.asList(t1, t2, t3));
+
+        assertTrue(graph.get("alice").contains("bob"));
+        assertTrue(graph.get("bob").contains("alice"));
+        assertFalse(graph.containsKey("charlie"));
+    }
 
     @Test
     public void testInfluencersBasicCounts() {
