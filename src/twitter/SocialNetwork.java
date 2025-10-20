@@ -3,13 +3,9 @@
  */
 package twitter;
 
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.ArrayList;
-import java.util.Collections;
 
 /**
  * SocialNetwork provides methods that operate on a social network.
@@ -45,23 +41,7 @@ public class SocialNetwork {
      *         either authors or @-mentions in the list of tweets.
      */
     public static Map<String, Set<String>> guessFollowsGraph(List<Tweet> tweets) {
-        Map<String, Set<String>> followsGraph = new HashMap<>();
-
-        for (Tweet tweet : tweets) {
-            String author = tweet.getAuthor().toLowerCase();
-            Set<String> mentions = Extract.getMentionedUsers(List.of(tweet));
-            mentions.remove(author); // users can't follow themselves
-
-            if (!mentions.isEmpty()) {
-                followsGraph.putIfAbsent(author, new HashSet<>());
-                followsGraph.get(author).addAll(mentions);
-            } else {
-                // ensure all authors are known even if they mention no one
-                followsGraph.putIfAbsent(author, new HashSet<>());
-            }
-        }
-
-        return followsGraph;
+        throw new RuntimeException("not implemented");
     }
 
     /**
@@ -74,19 +54,7 @@ public class SocialNetwork {
      *         descending order of follower count.
      */
     public static List<String> influencers(Map<String, Set<String>> followsGraph) {
-        Map<String, Integer> followerCount = new HashMap<>();
-
-        for (String user : followsGraph.keySet()) {
-            followerCount.putIfAbsent(user.toLowerCase(), followerCount.getOrDefault(user.toLowerCase(), 0));
-            for (String followed : followsGraph.get(user)) {
-                String lowerFollowed = followed.toLowerCase();
-                followerCount.put(lowerFollowed, followerCount.getOrDefault(lowerFollowed, 0) + 1);
-            }
-        }
-
-        List<String> influencers = new ArrayList<>(followerCount.keySet());
-        Collections.sort(influencers, (a, b) -> followerCount.get(b) - followerCount.get(a));
-        return influencers;
+        throw new RuntimeException("not implemented");
     }
 
 }
