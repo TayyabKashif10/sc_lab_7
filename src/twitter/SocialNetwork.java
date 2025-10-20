@@ -3,9 +3,9 @@
  */
 package twitter;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * SocialNetwork provides methods that operate on a social network.
@@ -41,7 +41,30 @@ public class SocialNetwork {
      *         either authors or @-mentions in the list of tweets.
      */
     public static Map<String, Set<String>> guessFollowsGraph(List<Tweet> tweets) {
-        throw new RuntimeException("not implemented");
+        Map<String, Set<String>> followsGraph = new HashMap<>();
+
+        if (tweets == null || tweets.isEmpty()) {
+            return followsGraph;
+        }
+
+        Pattern mentionPattern = Pattern.compile("(?i)@([a-z0-9_]+)");
+
+        for (Tweet tweet : tweets) {
+            if (tweet == null) continue;
+
+            String author = tweet.getAuthor().toLowerCase();
+            followsGraph.putIfAbsent(author, new HashSet<>());
+
+            Matcher matcher = mentionPattern.matcher(tweet.getText());
+            while (matcher.find()) {
+                String mentionedUser = matcher.group(1).toLowerCase();
+                if (!mentionedUser.equals(author)) { // ignore self-mentions
+                    followsGraph.get(author).add(mentionedUser);
+                }
+            }
+        }
+
+        return followsGraph;
     }
 
     /**
@@ -54,7 +77,46 @@ public class SocialNetwork {
      *         descending order of follower count.
      */
     public static List<String> influencers(Map<String, Set<String>> followsGraph) {
-        throw new RuntimeException("not implemented");
-    }
+        List<String> influencers = new ArrayList<>();
 
+        if (followsGraph == null || followsGraph.isEmpty()) {
+            return influencers;
+        }
+
+        Map<String, Integer> followerCounts = new HashMap<>();
+        Set<String> allUsers = new HashSet<>();
+
+        // Collect all users (authors and mentioned)
+        for (Map.Entry<String, Set<String>> entry : followsGraph.entrySet()) {
+            String author = entry.getKey().toLowerCase();
+            allUsers.add(author);
+            for (String followed : entry.getValue()) {
+                allUsers.add(followed.toLowerCase());
+            }
+        }
+
+        // Initialize follower counts
+        for (String user : allUsers) {
+            followerCounts.put(user, 0);
+        }
+
+        // Count followers for each mentioned user
+        for (Map.Entry<String, Set<String>> entry : followsGraph.entrySet()) {
+            for (String followed : entry.getValue()) {
+                String f = followed.toLowerCase();
+                followerCounts.put(f, followerCounts.getOrDefault(f, 0) + 1);
+            }
+        }
+
+        // Sort by follower count descending, then lexicographically (case-insensitive)
+        List<String> sortedUsers = new ArrayList<>(allUsers);
+        sortedUsers.sort((a, b) -> {
+            int cmp = Integer.compare(followerCounts.get(b), followerCounts.get(a));
+            if (cmp != 0) return cmp;
+            return a.compareToIgnoreCase(b);
+        });
+
+        influencers.addAll(sortedUsers);
+        return influencers;
+    }
 }
